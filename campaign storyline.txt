@@ -1,0 +1,39 @@
+CAMPAIGN STORY
+
+ACT 1 (START):
+
+You find yourself in a state of calm. Every molecule that makes up your conscious being rests in a state of bliss. All you see is tranquility.
+
+Suddenly...
+
+A bright flash takes up every sense and when you come to, you're met with a seemingly friendly creature in a peaceful field...
+
+{choice}
+[Greet the creature] +5 rep
+[Hit the creature] -20 rep
+[Pet the creature] +15 rep
+
+There's... something about you...
+
+Follow my finger...
+...
+{choice}
+[Follow Finger]
+[Don't follow finger]
+[Look around]
+
+Yup right there...
+That's the problem.
+
+{dialogue}
+[...What?] - if look around
+[But I did what you asked] - if finger folowed
+[Is something wrong?] - if dont follow
+
+That smell on you...
+And that look in your eye...
+Tell me, who are you really?
+
+{creation/character load}
+
+
