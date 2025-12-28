@@ -9,16 +9,6 @@ from datetime import datetime
 import getpass
 import sys
 
-RED = '\033[91m'
-GREEN = '\033[92m'
-YELLOW = '\033[93m'
-BLUE = '\033[94m'
-MAGENTA = '\033[95m'
-CYAN = '\033[96m'
-RESET = '\033[0m'
-BOLD = '\033[1m'
-DIM = '\033[2m'
-
 #===================================================================================
 #TOOL DICTIONARY/LIST DEFINITIONS
 #===================================================================================
@@ -54,18 +44,18 @@ fullDict = {"Flame Sorcerer": 'The classic Fire Mage. The Flame Sorcerer makes u
                "Feiry": "The magical woodland creatures",
               #^ranger
                }
-allClasses = [
+all_classes = [
     "Paladin", "Brawler", "Berserker", "Warrior", "Boxer", "Martial Artist", "Grappler", "Tank",
     #^warrior
     "Assassin",  "Master", "Pirate", "Feiry", "Thief", "Scout", "Tamer", "Rogue", "Trickster",
     #^rogue
-    "Archer", "Gunner",
+    "Archer", "Gunner", "Slinger", "Yo-Yo Enthusiast"
     #^ranger
     "Sorcerer", "Alchemancer", "Necromancer", "Summoner",
     #^mage
               ]
 
-energyType = {
+energy_types = {
     "🔮 Divine":["Divine", "Holy", "Mystic",],
     "❤️‍🩹 Healing":["Restorative", "Mending", "Healing",], 
     "☀️ Light":["Luminous", "Bright", ""],
@@ -100,8 +90,8 @@ energyType = {
     "⛔ No Energy":[""],
 }
 
-allMorales = ['Good', 'Evil', 'Neutral']
-allGenders = {
+all_morales = ['Good', 'Evil', 'Neutral']
+all_genders = {
     "Male":{"Present":"he",
             "Refer":"him",
             "Possess":"his"
@@ -116,24 +106,31 @@ allGenders = {
             }
 }
 
-allRaces = {
-    "Avian":["Bluejay", "Eagle", "Red-Tailed Hawk", ],
-    "Humanoid":["Human", "Orc", "Elf",  "Giant", "Dwarf", "Cyber-Human", "Lizardkin", "Probiscis Monkey", "Gorilla", "Golden Snub-nosed Monkey",],          
-    "Aquatic":["Anglerfish", "Sharkkin", "Crustacean", "Thalassian", "Octopus", "Squid", "Fish", "Mermaid", "Siren"],
-    "Beast":["Bat", "Canine", "Feline", "Equid", "Buffalo", "Cow", "Pig", "Moose", "Troll", "Sheep", "Goat", "Tiger", "Lion", "Rat", "Mouse", "Rabbit", "Deer",],
+all_races = {
+    "Avian":["Bluejay", "Bald Eagle", "Red-Tailed Hawk", "Hummingbird"],
+    "Thinkers":["Human", "Elf", "Cyber-Human", "Orc", "Giant", "Dwarf", "Lizardkin", "Draconian",],
+    "Beast":["Bat", "Canine", "Feline", "Equid", "Buffalo", "Cow", "Pig", "Moose", "Sheep", "Goat", "Tiger", "Lion", "Rat", "Mouse", "Rabbit", "Deer",],
+            }
+
+unlockable_races = {
+    "God-level":["Archangel", "Hellion", "Elemental", "Voiddwellers", "God"],
+    "Insectoid":["Arachnid", "Centipede", "Millipede", "Butterfly", "Moth", "Beetle", "Bee",],
     "Botanic":["Pumpkin", "Tree", "Kelp", "Rose Bush", "Shrub", "Cannabis Plant",],
     "Microscopic":["Ameba", "Virus", "Bacteria", "Tardigrade",],
-    "Inanimate":["Boulder", "Book", "Playstation 2", "Bottle"],
-    "Reptilian":["Alligator", "Crocodile", "Serpent", "Draconian",],
-    "Insectoid":["Arachnid", "Centipede", "Millipede", "Butterfly", "Moth", "Beetle", "Bee",],
-    "God-level":["Archangel", "Hellion", "Elemental", "Voiddwellers", "God"]   
-            }
+    "Inanimate":["Boulder", "Book", "Playstation 2", "Bottle", "Juicebox"],
+    "Reptilian":["Alligator", "Crocodile", "Serpent", ],
+    "Humanoid":["Probiscis Monkey", "Gorilla", "Golden Snub-nosed Monkey", "Troll",],          
+    "Aquatic":["Anglerfish", "Sharkkin", "Crustacean", "Thalassian", "Octopus", "Squid", "Fish", "Mermaid", "Siren", "Shark"],
+}
 
 #===================================================================================
 #UTILITY FUNCTIONS
 #===================================================================================
 
-userName = getpass.getuser().title()
+def screen_clear():
+    os.system("cls" if os.name == "nt" else "clear")
+
+user_name = getpass.getuser().title()
 
 def genNames(min_name=2, max_name=4):
     vowels = 'aeiou'
@@ -148,10 +145,10 @@ def genNames(min_name=2, max_name=4):
     return name.capitalize()
 
 def saveCharacter(charName, charClass, charRace,  charGender, charMorale, charEnergy):
-    saveDir = os.path.join(os.path.expanduser("~"), "PrimordialParables", "GeneratedCharacters")
-    os.makedirs(saveDir, exist_ok=True)
+    save_dir = os.path.join(os.path.expanduser("~"), "PrimordialParables", "GeneratedCharacters")
+    os.makedirs(save_dir, exist_ok=True)
 
-    saveFile = os.path.join(saveDir, "characters.json")
+    saveFile = os.path.join(save_dir, "characters.json")
 
     if os.path.exists(saveFile):
         with open(saveFile, "r", encoding="utf-8") as f:
@@ -178,8 +175,8 @@ def saveCharacter(charName, charClass, charRace,  charGender, charMorale, charEn
     print(f"File Location: {saveFile}\n")
 
 def loadCharacters():
-    saveDir = os.path.join(os.path.expanduser("~"), "PrimordialParables", "GeneratedCharacters")
-    saveFile = os.path.join(saveDir, "characters.json")
+    save_dir = os.path.join(os.path.expanduser("~"), "PrimordialParables", "GeneratedCharacters")
+    saveFile = os.path.join(save_dir, "characters.json")
     
     if not os.path.exists(saveFile):
         print("\n📭 No characters found! You haven't created any yet.\n")
@@ -213,196 +210,213 @@ def loadCharacters():
         print(f"\n❌ Error loading characters: {e}\n")
         return None
 
-def typewriter(text, delay=0.03):
+def typewriter(text, delay=0.02):
     for char in text:
         print(char, end='', flush=True)
         time.sleep(delay)
     print()
+
+def confirm():
+    choice = input("")
+    
+
+
+def border():
+    print("="*200)
+
+def break_line():
+    print("-"*200)
+
+def pause_animation():
+    time.sleep(2.0)
+
+#===================================================================================
+# TUTORIAL SYSTEM
+#===================================================================================
+
+def check_tutorial_complete(mode_name):
+    save_dir = os.path.join(os.path.expanduser("~"), "PrimordialParables", "tutorials")
+    os.makedirs(save_dir, exist_ok=True)
+    
+    marker_file = os.path.join(save_dir, f"{mode_name}_complete.json")
+
+    return not os.path.exists(marker_file)
+
+def mark_tutorial_complete(mode_name):
+    save_dir = os.path.join(os.path.expanduser("~"), "PrimordialParables", "tutorials")
+    os.makedirs(save_dir, exist_ok=True)
+    
+    marker_file = os.path.join(save_dir, f"{mode_name}_complete.json")
+    completion_date = f"Tutorial completed: {datetime.now().isoformat()}"
+
+    with open(marker_file, "w", encoding="utf-8") as f:
+        json.dump(completion_date, f, indent=2)
+
+def show_tutorial(mode_name, tutorial_text):
+    screen_clear()
+    typewriter(f"📚 {mode_name.title()} - T U T O R I A L")
+    border()
+    print()
+    typewriter(tutorial_text)
+    print()
+    border()
+    input("\nPress ENTER to Continue...")
+    mark_tutorial_complete(mode_name)
+
+def offer_tutorial(mode_name, tutorial_text):
+    print("\n💡 Press 'T' for Tutorial")
+
+    choice = input("-> ").lower()
+
+    if choice == "t":
+        show_tutorial(mode_name, tutorial_text)
+        return True
+    else:
+        return False
+
 
 
 #===================================================================================
 #CADMUS LOGIC (ANIMATIONS, DIALOGUE, REPUTATION, ETC.)
 #===================================================================================
 
-def loadCadmusRep():
+class Cadmus:
+    def __init__(self):
+        self.reputation = self.load_rep
+        self.mood = "Neutral"
+
+    def load_rep(self):
+        
+        save_dir = os.path.join(os.path.expanduser("~"), "PrimordialParables")
+        rep_file = os.path.join(save_dir, "cadmusReputation.json")
+        
+        if os.path.exists(rep_file):
+            try:
+                with open(rep_file, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                    return data.get("reputation", 0)
+            except:
+                return 0
+        return 0
     
-    saveDir = os.path.join(os.path.expanduser("~"), "PrimordialParables")
-    repFile = os.path.join(saveDir, "cadmusReputation.json")
+    def save_rep(self):
+        
+        save_dir = os.path.join(os.path.expanduser("~"), "PrimordialParables")
+        os.makedirs(save_dir, exist_ok=True)
+        
+        rep_file = os.path.join(save_dir, "cadmusReputation.json")
+        
+        data = {
+            "reputation": self.reputation,
+            "last_updated": datetime.now().isoformat()
+        }
+        
+        with open(rep_file, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2)
     
-    if os.path.exists(repFile):
-        try:
-            with open(repFile, "r", encoding="utf-8") as f:
-                data = json.load(f)
-                return data.get("reputation", 0)
-        except:
-            return 0
-    return 0
+    def calc_mood(self, reputation):
+        if reputation <= -500:
+                return 'Hateful'
+        elif reputation <= -100:
+                return 'Angry'
+        elif reputation <= -50:
+                return 'Spiteful'
+        elif reputation <= -25:
+                return 'Grumpy'
+        elif reputation <= -10:
+                return 'Annoyed'
+        elif reputation >= 500:
+                return 'Starstruck'
+        elif reputation >= 100:
+                return 'Euphoric'
+        elif reputation >= 50:
+                return 'Delighted'
+        elif reputation >= 25:
+                return 'Jovial'
+        elif reputation >= 10:
+                return 'Pleased'
+        else:
+            return "Neutral"
+        
+    def update_rep(self, points, reason=None):
+        self.reputation += points
+        self.mood = self.calc_mood(self.reputation)
+        self.save_rep()
 
-def saveCadmusRep(reputation):
+        if reason:
+            print(f"\n[Cadmus seems {self.mood}] {reason}")
+
+    def cad_greetings(self):
+        all_greetings = {
+            "Neutral": [
+                "Hello welcome in, how can I help you?",
+                f"Nice to see you stopped by {user_name.title()}.",
+                "Thanks for stepping in, what's the goal today?",
+                "What can I do for you?",
+                ""
+            ],
+        
+            "Annoyed":[
+                "What do you need?",
+                "There something you need?",
+                "Oh great, you're here. My day was going too well anyway.",
+            ],
+        
+            "Grumpy":[
+                "Ugh, you're here again."
+
+            ],
+
+            "Spiteful":[
+                "Funny seeing you here on trash day. I thought sanitation would've picked you up."
+
+            ],
+        
+            "Angry":[
+                "You're lucky I let you in here.",
+
+            ],
+        
+            "Hateful":[
+                "[Cadmus hisses]",
+
+            ],
+
+            "Pleased":[
+                f"Ah hello {user_name}, good to see you!",
+
+            ],
+
+            "Jovial":[
+                "Finally someone worthwhile walks in.",
+
+            ],
+
+            "Happy":[
+                "It's always a pleasure to see a friendly face.",
+
+            ],
+
+            "Delighted":[
+                "Thank goodness it's you! I thought the IRS was here again..."
+
+            ],
+
+            "Euphoric": [
+                f"{user_name}My favorite person it's wonderful to see you!",
+            ],
+          
+            "Starstruck":[
+                "[Cadmus purrs and runs over to you]"
+            ]
+        }
+
+        mood_greeting = all_greetings.get(self.mood, all_greetings["Neutral"])
+        return random.choice(mood_greeting)
     
-    saveDir = os.path.join(os.path.expanduser("~"), "PrimordialParables")
-    os.makedirs(saveDir, exist_ok=True)
-    
-    repFile = os.path.join(saveDir, "cadmusReputation.json")
-    
-    data = {
-        "reputation": reputation,
-        "last_updated": datetime.now().isoformat()
-    }
-    
-    with open(repFile, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2)
-
-def repUpdate(points, reason=None):
-    global cadmusRep, cadmusMood
-    cadmusRep += points
-
-    if cadmusRep <= -500:
-        cadmusMood = 'Hateful'
-    elif cadmusRep <= -100:
-        cadmusMood = 'Angry'
-    elif cadmusRep <= -50:
-        cadmusMood = 'Spiteful'
-    elif cadmusRep <= -25:
-        cadmusMood = 'Grumpy'
-    elif cadmusRep <= -10:
-        cadmusMood = 'Annoyed'
-    elif cadmusRep >= 10:
-        cadmusMood = 'Pleased'
-    elif cadmusRep >= 25:
-        cadmusMood = 'Jovial'
-    elif cadmusRep >= 50:
-        cadmusMood = 'Delighted'
-    elif cadmusRep >= 100:
-        cadmusMood = 'Euphoric'
-    elif cadmusRep >= 500:
-        cadmusMood = 'Starstruck'
-    else:
-        cadmusMood = 'Neutral'
-
-    saveCadmusRep(cadmusRep)
-
-    if reason:
-        print(f"\n[Cadmus seems {cadmusMood}] {reason}")
-
-cadmusRep = loadCadmusRep()
-cadmusMood = "Neutral"
-
-if cadmusRep <= -500:
-        cadmusMood = 'Hateful'
-elif cadmusRep <= -100:
-        cadmusMood = 'Angry'
-elif cadmusRep <= -50:
-        cadmusMood = 'Spiteful'
-elif cadmusRep <= -25:
-        cadmusMood = 'Grumpy'
-elif cadmusRep <= -10:
-        cadmusMood = 'Annoyed'
-elif cadmusRep >= 10:
-        cadmusMood = 'Pleased'
-elif cadmusRep >= 25:
-        cadmusMood = 'Jovial'
-elif cadmusRep >= 50:
-        cadmusMood = 'Delighted'
-elif cadmusRep >= 100:
-        cadmusMood = 'Euphoric'
-elif cadmusRep >= 500:
-        cadmusMood = 'Starstruck'
-else:
-    cadmusMood = "Neutral"
-    
-def cadmusGreetings():
-    if cadmusMood == "Neutral":
-        nLines = [
-            "Hello welcome in, how can I help you?",
-            f"Nice to see you stopped by {userName.title()}.",
-            "Thanks for stepping in, what's the goal today?",
-            "What can I do for you?",
-        ]
-        return(random.choice(nLines))
-    
-    elif cadmusMood == "Annoyed":
-        ayLines = [
-            "What do you need?",
-            "There something you need?",
-            "Oh great, you're here. My day was going too well anyway.",
-        ]
-        return(random.choice(ayLines))
-
-    
-    elif cadmusMood == "Grumpy":
-        gLines = [
-            "Ugh, you're here again."
-
-        ]
-        return(random.choice(gLines))
-    
-    elif cadmusMood == "Spiteful":
-        spLines = [
-            "Funny seeing you here on trash day. I thought sanitation would've picked you up."
-
-        ]
-        return(random.choice(spLines))
-    
-    elif cadmusMood == "Angry":
-        anLines = [
-            "You're lucky I let you in here.",
-
-        ]
-        return(random.choice(anLines))
-    
-    elif cadmusMood == "Hateful":
-        htLines = [
-            "[Cadmus hisses]",
-
-        ]
-        return(random.choice(htLines))
-
-    elif cadmusMood == "Pleased":
-        pLines = [
-            f"Ah hello {userName}, good to see you!",
-
-        ]
-        return(random.choice(pLines))
-
-    elif cadmusMood == "Jovial":
-        jLines = [
-            "Finally someone worthwhile walks in.",
-
-        ]
-        return(random.choice(jLines))
-
-    elif cadmusMood == "Happy":
-        hyLines = [
-            "It's always a pleasure to see a friendly face.",
-
-        ]
-        return(random.choice(hyLines))
-
-    elif cadmusMood == "Delighted":
-        dLines = [
-            "Thank goodness it's you! I thought the IRS was here again..."
-
-        ]
-        return(random.choice(dLines))
-
-    elif cadmusMood == "Euphoric":
-        eLines = [
-            "My favorite person it's wonderful to see you!",
-        ]
-        return(random.choice(eLines))
-    
-    elif cadmusMood == "Starstruck":
-        ssLines = [
-            "[Cadmus purrs and runs over to you]"
-        ]
-        return(random.choice(ssLines))
-    
-
-
-def cadmusASCII():
-    print(
-        """
+    def ascii_main(self):
+        print(
+            """
             _                        
            \`*-.                    
             )  _`-.                 
@@ -418,11 +432,38 @@ def cadmusASCII():
              ; '   : :`-:     _.`* ;
           .*' /  .*' ; .*`- +'  `*' 
           `*-*   `*-*  `*-*'
-                  """
-    )
+                    """)
 
-def cadmusCASCII():
-    print("""
+    def cadcorner_cutscene(self):
+        screen_clear()
+        print("Welcome in!")
+        print("""
+                                    ,
+              ,-.       _,---._ __  / \\
+             /  )    .-'       `./ /   \\
+            (  (   ,'            `/    /|
+             \  `-"             \\'\   / |
+              `.              ,  \ \ /  |
+               /`.          ,'-`----Y   |
+              (            ;        |   '
+              |  ,-.    ,-'         |  /
+              |  | (   |            | /
+              )  |  \  `.___________|/
+              `--'   `--'
+
+          """)
+        pause_animation()
+        typewriter("Gimme just a second...")
+        pause_animation()
+        typewriter("Sorry, hold on... Where is it...")
+        pause_animation()
+        print()
+        typewriter("Ah HA!!!")
+        pause_animation()
+        screen_clear()
+
+    def ascii_cadcorner(self):
+        print("""
                                                                |
                                                                |
                                                             .-----.
@@ -438,14 +479,14 @@ def cadmusCASCII():
                           <        \:/        >
                            <     ._,"._,     >
                    _.---._  `-.    ~~~    .-'
-                 .'._.--. `.   `~:~~~~~~:'
+                 .' _.--. `.   `~:~~~~~~:'
                  `-'     `. `.  :        :
                           :__: :________  :___
                       ;'xx:XXxxxxxxxxxx:xxxXXX:xx:
                     :::xx:XXXX:xxxxxxxxx:XXXXXX:xxx:.
                    ::xxx:XXX/X;xxxxxxxxxx:XXXXXX:xxx:.
            |||    ::xxx:XXX// xxxxxxxxxx// XXXXXX:xxx:.         []
-         ||||||  ||xxxx:XX//   xxxxxxxx//   XXXXXX:xx||     .:||:|:||.
+         ||||||| ||xxxx:XX//   xxxxxxxx//   XXXXXX:xx||     .:||:|:||.
     ___    |||   ||xxx:XX//  0  xxxxxx// 0   XXXXX:xx||    .:||^:|:^||.
   ,'   `.. |||   `::xx:XXXXX:xxxx/ \\xxxxx:XXXXXXXX:xx:'    ::|:::V:::|:
   |     || |||    `::xx:XXXXX:xxx___Xxxx:XXXXXXXX:xx:'     `::|UUUUU:|'
@@ -453,58 +494,57 @@ def cadmusCASCII():
   |     ||'''''      `:xx:XX \/  \/  \/ \/XXXXX:xx:'       ''''''''''''
  '''''''''             `.x:XXXXxxxxxxxxxxXXXXxx;''
 ''''''''''''''''''''''   ~~~~~~~~~~~~~~~~~~~~~~   ''''''''''''''''''''''''
+        """)
 
-    """)
-
-def cadSleep():
-    os.system("cls")
-    print("""
-          
+    def cad_sleep(self):
+        screen_clear()
+        print("""
           |\      _,,,---,,_
     ZZZzz /,`.-'`'    -.  ;-;;,_
          |,4-  ) )-,_. ,\ (  `'-'
         '---''(_/--'  `-'\_)
-          
-        """)
-    
-    time.sleep(1.5)
-    print("...")
-    time.sleep(1.5)
-    print("\nIs that a...")
-    time.sleep(1.75)
-    print("Cat?")
-    time.sleep(2.5)
+            """)
+        
+        pause_animation()
+        print("...")
+        pause_animation()
+        print("\nIs that a...")
+        pause_animation()
+        print("Cat?")
+        time.sleep(2.5)
 
-    print("\nPress Press ENTER to wake the cat...\n\n")
+        print("\nPress Press ENTER to wake the cat...\n\n")
 
-    stopAnim = threading.Event()
+        stopAnim = threading.Event()
 
-    def zAnim():
-        z = "Z"
-        while not stopAnim.is_set():
-            print(f"\r{z}", end='', flush = True)
-            z += "z"
-            time.sleep(1.10)
-    
-    threadAnim = threading.Thread(target = zAnim)
-    threadAnim.start()
+        def zAnim():
+            z = "Z"
+            while not stopAnim.is_set():
+                print(f"\r{z}", end='', flush = True)
+                z += "z"
+                pause_animation()
+        
+        threadAnim = threading.Thread(target = zAnim)
+        threadAnim.start()
 
-    input()
+        input()
 
-    stopAnim.set()
-    threadAnim.join()
+        stopAnim.set()
+        threadAnim.join()
 
-    time.sleep(2.0)
-    print("\nPlease...five more minutes...")
-    time.sleep(2.0)
-    print("...\n")
-    time.sleep(2.0)
+        pause_animation()
+        print("\nPlease...five more minutes...")
+        pause_animation()
+        print("...\n")
+        pause_animation()
 
-    os.system("cls")
+        screen_clear()
 
-    cadmusASCII()
-    typewriter("\nAh hello new one, please forgive my little slumber..." + "\nI am Cadmus, welcome to my humble Creation Corner!\n")
-    time.sleep(1.50)
+        self.ascii_main()
+        typewriter("\nAh hello new one, please forgive my little slumber..." + "\nI am Cadmus, welcome to my humble Creation Corner!\n")
+        pause_animation()
+
+cadmus = Cadmus()
 
 #===================================================================================
 #CHARACTER CREATION LOGIC
@@ -512,19 +552,19 @@ def cadSleep():
 
 def manual():
     while True:
-        os.system("cls")
+        screen_clear()
         print("Alright let's get started!\n\nFirst up, let's assign an energy type to your character for them to harness.")
         print("-"*100)
-        charEnergy = random.choice(list(energyType.keys()))
+        charEnergy = random.choice(list(energy_types.keys()))
         print("🪫  Energy Type: ", charEnergy)
         redo = input("Are you happy with this selection? (Press ENTER to Continue/Type ANYTHING to redo) -> ")
         if redo == "":
             break
         else:
-            os.system("cls")
+            screen_clear()
 
     while True:
-        os.system("cls")
+        screen_clear()
         charClass = input("Alright let's get started!\n\nWhat's your character's class? (Mage, Warrior, Rogue, etc.): ").title()
         print(charClass)
         if charClass in fullDict:
@@ -534,48 +574,48 @@ def manual():
         if redo == "":
             break
         else:
-            os.system("cls")
+            screen_clear()
     
         
     while True:
-        os.system("cls") 
+        screen_clear() 
         charRace = input("What's your character's species?\n\n(Human, Orc, Draconian, etc.): ").title()
         print("-"*100)
         redo = input("\nAre you happy with this selection? (Press ENTER to Continue/Type ANYTHING to redo) -> ")
         if redo == "":
             break
         else:
-            os.system("cls")
+            screen_clear()
 
     while True:
-        os.system("cls")
+        screen_clear()
         charGender = input("What's your character's gender: ").title()
         print("-"*100)
         redo = input("\nAre you happy with this selection? (Press ENTER to Continue/Type ANYTHING to redo) -> ")
         if redo == "":
             break
         else:
-            os.system("cls")
+            screen_clear()
 
     while True:
-        os.system("cls") 
+        screen_clear() 
         charMorale = input("Okay what's this character's morality?\n\nAre they good, evil, or more neutral: ")
         print("-"*100)
         redo = input("\nAre you happy with this selection? (Press ENTER to Continue/Type ANYTHING to redo) -> ")
         if redo == "":
             break
         else:
-            os.system("cls")
+            screen_clear()
 
     while True:
-        os.system("cls") 
+        screen_clear() 
         charTrait = input("Every character has a unique trait that defines them. What's theirs: ")
         print("-"*100)
         redo = input("\nAre you happy with this selection? (Press ENTER to Continue/Type ANYTHING to redo) -> ")
         if redo == "":
             break
         else:
-            os.system("cls")
+            screen_clear()
 
     while True:
         charName = input("Now finally, what's their name: ")
@@ -584,19 +624,19 @@ def manual():
         if redo == "":
             break
         else:
-            os.system("cls")
+            screen_clear()
 
     print("-"*100)
     print("Alright, we're done, another character down!\n\nHere's the character you created:")
     time.sleep(2.0)
-    os.system("cls")
+    screen_clear()
     print("Generating...")
     time.sleep(3.0)
-    os.system("cls")
+    screen_clear()
     time.sleep(1.25)
     print("...")
     time.sleep(2.0)
-    os.system("cls")
+    screen_clear()
     print("="*100)
 
     print("Name: ", charName) 
@@ -613,65 +653,65 @@ def manual():
     save = input("Would you like to save your character? ")
     
 def auto():
-    os.system("cls")
+    screen_clear()
     print("That's alright! I'll help you get started with a random character.\n\n" + "-"*100)
     time.sleep(1.0)
     print("\nGenerating Prompts...")
     time.sleep(1.25)
 
     while True:
-        os.system("cls")
+        screen_clear()
         print("First up, let's assign an energy type to your character for them to harness.\n")
         print("-"*100)
-        charEnergy = random.choice(list(energyType.keys()))
+        charEnergy = random.choice(list(energy_types.keys()))
         print("\n🪫  Energy Type: ", charEnergy)
         redo = input("Are you happy with this selection? (Press ENTER to Continue/Type ANYTHING to redo) -> ")
         if redo == '':
             break
         else:
-            os.system("cls")
+            screen_clear()
 
     while True:
-        os.system("cls")
+        screen_clear()
         print("Now let's get a gender for how your character identifies.\n")
         print("-"*100)
-        charGender = random.choice(list(allGenders.keys()))
+        charGender = random.choice(list(all_genders.keys()))
         print(f"\n💨 Gender: {charGender}\n")
         redo = input("Are you happy with this selection? (Press ENTER to Continue/Type ANYTHING to redo) -> ")
-        pronouns = allGenders[charGender]
+        pronouns = all_genders[charGender]
         if redo == '':
             break
         else:
-            os.system("cls")    
+            screen_clear()    
 
         
     while True:
-        os.system("cls")
+        screen_clear()
         print("Here we'll generate your character's species. This is my favorite part!\n")
         print("-"*100)
-        keyRace = random.choice(list(allRaces.keys()))
-        charRace = random.choice(allRaces[keyRace])
+        race_key = random.choice(list(all_races.keys()))
+        charRace = random.choice(all_races[race_key])
         print(f"\n😶 Species: {charRace}\n")
         redo = input("Are you happy with this selection? (Press ENTER to Continue/Type ANYTHING to redo) -> ")
         if redo == '':
             break
         else:
-            os.system("cls")
+            screen_clear()
 
     while True:
-        os.system("cls")
+        screen_clear()
         print("This is where we determine how your character makes decisions.\n")
         print("-"*100)
-        charMorale = random.choice(allMorales)
+        charMorale = random.choice(all_morales)
         print(f"\n🎓 Temperament: {charMorale}\n")
         redo = input("Are you happy with this selection? (Press ENTER to Continue/Type ANYTHING to redo) -> ")
         if redo == '':
             break
         else:
-            os.system("cls")
+            screen_clear()
 
     while True:
-        os.system("cls")
+        screen_clear()
         print("Here's a random name for your character.\n")
         print("-"*100)
         charName = genNames()
@@ -680,7 +720,7 @@ def auto():
         if redo == '':
             break
         else:
-            os.system("cls")
+            screen_clear()
 
     loreTemps = [
     f"One moment in the {charEnergy} was all it took to completely shift their mind into it.",
@@ -692,11 +732,11 @@ def auto():
 ]
 
     while True:
-        os.system("cls")
+        screen_clear()
         print("Final step alert!! Let's get a class for your character, this'll determine the abilites they have.\n")
         print("-"*100)
-        charTrait = random.choice(energyType[charEnergy])
-        tempClass = random.choice(allClasses)
+        charTrait = random.choice(energy_types[charEnergy])
+        tempClass = random.choice(all_classes)
         charClass = f"{charTrait} {tempClass}"
         charLore = random.choice(loreTemps)
         print(f"\n🏛️  Character Class: {charClass}")
@@ -708,25 +748,25 @@ def auto():
         if redo == '':
             break
         else:
-            os.system("cls")
+            screen_clear()
 
-    os.system("cls")
+    screen_clear()
     redo = input("\nAre you going to keep your creation or would you like to start over? \n(Press ENTER to Keep/Type ANYTHING to redo the whole character) -> ")
     if redo == '':
         pass
     else:
         auto()
 
-    os.system("cls")
+    screen_clear()
     print("Alright, we're done!\nHere's the character you created:")
     print("-"*25)
     print("Generating...")
     time.sleep(2.0)
-    os.system("cls")
+    screen_clear()
     print("...")
     time.sleep(1.25)
     print("...\n")
-    os.system("cls")
+    screen_clear()
     print("Name:\t", charName,"\n" + "-"*25,
           "\nEnergy:\t", charEnergy,
           "\nClass:\t", charClass,
@@ -744,7 +784,34 @@ def auto():
 
 def creation():
     typewriter("Ahhh so you've chosen character creation. A fine choice, this is my bread and butter.\n\n")
+    break_line()
+    pause_animation()
+    print("\n")
+    pause_animation()
 
+    tutorial_text = """
+Welcome to Character Creation! 🎨
+
+In this mode you'll be creating unique characters for your adventures.
+
+Here I'll guide you through:
+
+ - Selecting an energy Type (like Flame, Ice, Dark, Light, etc)
+ - Selecting a character class (Warrior, Rogue, Sorcerer, etc.)
+ - Picking a species for your character (Human, Feline, Panda, etc.)
+ - Defining a gender and temperament for your character (Good, Smart, Evil, Neutral, etc.)
+
+And don't worry about typos or bad options, you can regenerate options till you're satisfied!
+
+After creation, you'll be promted to save your character, to which they'll then be added to your Party and can be viewed through the Party Status mode.
+"""
+    if check_tutorial_complete("character_creation"):
+        show_tutorial("Character Creation", tutorial_text)
+    else:
+        offer_tutorial("Character Creation", tutorial_text)
+    
+    typewriter("Let's get started with creation!\n\n")
+    
     creating = True
 
     print("-"*100)
@@ -753,9 +820,9 @@ def creation():
         qry = input("\n\nDo you know what kind of character you'd like to make? ")
 
         if any (word in qry.lower() for word in ["please", "thank you", "thanks"]):
-            repUpdate(+5, "Cadmus appreciates your manners! 😊")
+            Cadmus.update_rep(+5, "Cadmus appreciates your manners! 😊")
         if any (word in qry.lower() for word in ["idiot", "shut up", "stupid", "bitch",]):
-            repUpdate(-5, "Cadmus doesn't tolerate that tone...")
+            Cadmus.update_rep(-5, "Cadmus doesn't tolerate that tone...")
         
         if any (word in qry.lower() for word in ["yes", "y", "ye", "yuh"]):
             manual()
@@ -780,28 +847,128 @@ def creation():
             creation()
         else:
             print("Thanks for stopping by!")
-            time.sleep(1.50)
-            mainMenu()
+            pause_animation()
+            cadmus.ascii_main()
+            main_menu()
 
 #===================================================================================
 #MAIN MENU AND SUBSEQUENT MODES
 #===================================================================================
 
+class casino:
+    def __init__(self):
+        self.games = {
+            "Blackjack": self.blackjack,
+            "Poker": self.poker,
+            "Slots": self.slots,
+        }
+
+    def play_game(self, game_name):
+        if game_name in self.games:
+            self.games[game_name]()
+        else:
+            print(f"Game '{game_name}' not found.")
+
+    def blackjack(self):
+        print("Playing Blackjack...")
+        # Implement Blackjack logic here
+        ply_hand = random.randint(1, 21)
+        ace = int(1)
+
+
+
+    def poker(self):
+        print("Playing Poker...")
+        # Implement Poker logic here
+
+    def slots(self):
+        print("Playing Slots...")
+        # Implement Slots logic here
+
 def cadCorner():
-    os.system("cls")
-    typewriter("""
+
+    def black_market_menu():
+        border()
+        print("\n")
+        print("Shop : ")
+        print("\n")
+        border()
+
+    def corner_menu():
+        border()
+        print("\n")
+        print("💰 Black Market | 🎲 Cadmus's Casino | 🥊 Fight Club | 📜 Quest Board")
+        print("\n")
+        border()
+
+        selection = input("Pick a Mode, Any Mode: ")
+
+        if any (word in selection.lower() for word in ["Black", "Market", "Black Market",]):
+            screen_clear()
+            cadCorner.black_market_menu()
+        if any (word in selection.lower() for word in ["casino", "cadmus casino", "cadcasino", "cad casino"]):
+            screen_clear()
+            print("""
+                              .-------.
+                              |Jackpot|
+                  ____________|_______|____________
+                 |  __    __    ___  _____   __    |  
+                 | / _\  / /   /___\/__   \ / _\   | 
+                 | \ \  / /   //  //  / /\ \\\\ \  25|  
+                 | _\ \/ /___/ \_//  / /  \/_\ \ []| 
+                 | \__/\____/\___/   \/     \__/ []|
+                 |===_______===_______===_______===|
+                 ||*|\_     |*| _____ |*|\_     |*||
+                 ||*|| \ _  |*||     ||*|| \ _  |*||
+                 ||*| \_(_) |*||*BAR*||*| \_(_) |*||
+                 ||*| (_)   |*||_____||*| (_)   |*|| __
+                 ||*|_______|*|_______|*|_______|*||(__)
+                 |===_______===_______===_______===| ||
+                 ||*| _____ |*|\_     |*|  ___  |*|| ||
+                 ||*||     ||*|| \ _  |*| |_  | |*|| ||
+                 ||*||*BAR*||*| \_(_) |*|  / /  |*|| ||
+                 ||*||_____||*| (_)   |*| /_/   |*|| ||
+                 ||*|_______|*|_______|*|_______|*||_//
+                 |===_______===_______===_______===|_/
+                 ||*|  ___  |*|   |   |*| _____ |*||
+                 ||*| |_  | |*|  / \  |*||     ||*||
+                 ||*|  / /  |*| /_ _\ |*||*BAR*||*||              
+                 ||*| /_/   |*|   O   |*||_____||*||        
+                 ||*|_______|*|_______|*|_______|*||
+                 |lc=___________________________===|
+                 |  /___________________________\  |
+                 |   |                         |   |
+                _|    \_______________________/    |_
+               (_____________________________________)
+            """)
+            pause_animation()
+            typewriter("✅ Loading Cadmus's Casino...")
+            pause_animation()
+            cad_casino_menu()
+
+    def cad_casino_menu():
+        screen_clear()
+        border()
+        print()
+        print("♣ Blackjack | ♠ Poker | 🎰 Slots | ")
+        print()
+        border()
+
+    def cad_corner_cutscene():
+        screen_clear()
+        typewriter("""
            .      ..
    __..---/______//-----.        ((  )
  .".--.```|    - /.--.  =:    ( VROOM! ))  
 (.: {} :__L______: {} :__; __--( __- -_= ) 
    *--*           *--*                     
     """)
-    time.sleep(1.0)
-    typewriter("✅ Traveling to Cadmus's Corner...")
-    time.sleep(1.20)
+        time.sleep(1.0)
+        typewriter("✅ Traveling to Cadmus's Corner...")
+        pause_animation()
 
-    os.system("cls")
-    print("""
+        screen_clear()
+        print("""
 
                    %\\            %\\
                   %% \\          %% \\           
@@ -822,11 +989,11 @@ def cadCorner():
       `.           
 
     """)
-    time.sleep(1.5)
-    typewriter("✅ Traveling to Cadmus's Corner...")
-    time.sleep(1.0)
-    os.system("cls")
-    print("""
+        time.sleep(1.0)
+        typewriter("✅ Traveling to Cadmus's Corner...")
+        pause_animation()
+        screen_clear()
+        print("""
       ______
    ,-' ;  ! `-.
   / :  !  :  . \\
@@ -839,12 +1006,11 @@ def cadCorner():
  || .  .  :  :  |
  |" .  |  :  .  |
  | ____;----.___|
-
     """)
-    time.sleep(1.5)
-    os.system("cls")
-    print("""
-     ______
+        pause_animation()
+        screen_clear()
+        print("""
+      ______
    ,-' ;  ! `-.
   / :  !  :  . \\
  |_ ;   __:  ;  |\\
@@ -856,78 +1022,116 @@ def cadCorner():
  || .  .  :  :  |      \\
  |" .  |  :  .  |       \\
  | ____;----.___|        \\
-
     """)
-    time.sleep(2.5)
-    os.system("cls")
-    print("Welcome in!")
-    print("""
-                                    ,
-              ,-.       _,---._ __  / \\
-             /  )    .-'       `./ /   \\
-            (  (   ,'            `/    /|
-             \  `-"             \\'\   / |
-              `.              ,  \ \ /  |
-               /`.          ,'-`----Y   |
-              (            ;        |   '
-              |  ,-.    ,-'         |  /
-              |  | (   |            | /
-              )  |  \  `.___________|/
-              `--'   `--'
+        pause_animation()
+        
+        print("\n")
+        break_line()
 
-          """)
-    time.sleep(1.0)
-    typewriter("Gimme just a second...")
-    time.sleep(2.0)
-    os.system("cls")
-    cadmusCASCII()
-    print("\n" + "-"*125)
-    
+    cadmus.ascii_cadcorner()
+    typewriter("\n" + cadmus.cad_greetings() + "\n")
+    corner_menu()
 
-def campaignMode():
+def campaign_mode():
     typewriter("✅ Campaign Mode Selected")
 
-def chatWcadmus():
-    cadmusASCII()
-    print("-"*100)
-    typewriter("\nOh you want to chat with me? 😸")
+def cadmus_chat():
 
     chatting = True
 
-    while chatting:
-        chat = input("\nWhat's on your mind? ")
-        if any (word in chat.lower() for word in ["please", "thank you", "thanks"]):
-            repUpdate(+5, "Cadmus appreciates your manners! 😊")
-        if any (word in chat.lower() for word in ["idiot", "shut up", "stupid", "bitch",]):
-            repUpdate(-5, "Cadmus doesn't tolerate that tone...")
+    hellos = [
+        "Hey!",
+        "Hello!",
+        "Hi!",
+    ]
 
-        if any (word in chat.lower() for word in ["how are you doing", "how are you", "how you been", "whats up", "what up"]):
-                print("🙀\nMy... I can't remember the last time someone asked me that. I'm doing absolutely amazing, thank you!")
-                repUpdate(+10, "[Cadmus loves your thoughtfullness!]")
-                howYou = input("How are you? ")
-                if any (word in howYou.lower() for word in ["bad", "terrible", "not good", "ass", "shitty", "shit", "horrible",]):
-                    print("😢 I'm sorry gangimus prime I hate that for you.")
-                    repUpdate(+2, "[Cadmus appreciates your honesty!]")
-                if any (word in howYou.lower() for word in ["good", "decent", "amazing", "great", "fantastic", "phenomenal", "stupendous"]):
-                    print("I love that for you!")
-                else:
-                    print("uhhh")
+    chat_patterns = {
+        "greetings":{
+            "keywords":[""],
+            "handler":["how_are_you_handle"]
+        }
+    }
 
-        if any (word in chat.lower() for word in ["hello"]):
-            print(cadmusGreetings())
-        if any (word in chat.lower() for word in ["whats your favorite color", "you got a favorite color", "is there a color you like", "you like any colors"]):
-            print("Ooooh that's a tough one! I think I'd have to go with a nice vibrant... lime green. Yes, that's a mezmerizing color.")
-        if any (word in chat.lower() for word in ["love you"]):
-            print("😳"+"\n")
+    def cadmus_chat_opener():
+        cadmus.ascii_main()
+        break_line()
+        typewriter("\nOh you want to chat with me? 😸")
 
-        if any (word in chat.lower() for word in ["bye", "goodbye", "see ya", "see you", "peace out"]):
-            chatting = False
-            os.system("cls")
+    def chat_loop():
+        while chatting:
+            chat = input("\nWhat's on your mind? ")
+
+            if any (word in chat.lower() for word in ["please", "thank you", "thanks"]):
+                cadmus.update_rep(+5, "Cadmus appreciates your manners! 😊")
+            if any (word in chat.lower() for word in ["idiot", "shut up", "stupid", "bitch",]):
+                cadmus.update_rep(-5, "Cadmus doesn't tolerate that tone...")
+
+            if any (word in chat.lower() for word in ["how are you doing", "how are you", "how you been", "whats up", "what up"]):
+                    print("🙀\nMy... I can't remember the last time someone asked me that. I'm doing absolutely amazing, thank you!")
+                    cadmus.update_rep(+10, "Cadmus loves your thoughtfullness!")
+                    howYou = input("How are you? ")
+                    if any (word in howYou.lower() for word in ["bad", "terrible", "not good", "ass", "shitty", "shit", "horrible",]):
+                        print("😢 I'm sorry gangimus prime I hate that for you.")
+                        cadmus.update_rep(+2, "Cadmus appreciates your honesty!")
+                    if any (word in howYou.lower() for word in ["good", "decent", "amazing", "great", "fantastic", "phenomenal", "stupendous"]):
+                        print("I love that for you!")
+                    else:
+                        pause_animation()
+                        print("...")
+                        pause_animation()
+                        print("uhhh")
+
+            if any (word in chat.lower() for word in ["hello"]):
+                print(random.choice(hellos))
+                pause_animation()
+            if any (word in chat.lower() for word in ["whats your favorite color", "you got a favorite color", "is there a color you like", "you like any colors"]):
+                print("Ooooh that's a tough one! I think I'd have to go with a nice..." + pause_animation() + "lime green. Yes, that color is truly mezmerizing.")
+            if any (word in chat.lower() for word in ["love you"]):
+                print("😳"+"\n")
+
+            if any (word in chat.lower().strip("'") for word in ["bye", "goodbye", "see ya", "see you", "peace out", "im out", "im leaving"]):
+                chatting = False
+                screen_clear()
 
 
 
-def partyStatus():
-    typewriter("✅ Here's your currenty party: " + "\n" + "-"*100)
+def party_status():
+    screen_clear()
+    print("="*100 + "\n")
+    print("""
+   _                             .-.
+  / )  .-.    ___          __   (   )
+ ( (  (   ) .'___)        (__'-._) (
+  \ '._) (,'.'               '.     '-.
+   '.      /  "\               '    -. '.
+     )    /   \ \   .-.   ,'.   )  (  ',_)    _
+   .'    (     \ \ (   \ . .' .'    )    .-. ( \\
+  (  .''. '.    \ \|  .' .' ,',--, /    (   ) ) )
+   \ \   ', :    \    .-'  ( (  ( (     _) (,' /
+    \ \   : :    )  / _     ' .  \ \  ,'      /
+  ,' ,'   : ;   /  /,' '.   /.'  / / ( (\    (
+  '.'      "   (    .-'. \       ''   \_)\    \\
+                \  |    \ \__             )    )
+              ___\ |     \___;           /  , /
+             /  ___)                    (  ( (
+             '.'                         ) ;) ;
+                                        (_/(_/
+          
+                           888            
+                           888            
+    88888b.  8888b. 888d888888888888  888 
+    888 "88b    "88b888P"  888   888  888 
+    888  888.d888888888    888   888  888 
+    888 d88P888  888888    Y88b. Y88b 888 
+    88888P" "Y888888888     "Y888 "Y88888 
+    888                               888 
+    888                          Y8b d88P 
+    888                           "Y88P"
+          """)
+    print("="*100 + "\n")
+    typewriter("✅ Here's your currenty party: ")
+    print("\n" + "-"*100)
+    pause_animation()
 
     characters = loadCharacters()
     
@@ -950,43 +1154,42 @@ def partyStatus():
             except ValueError:
                 print("Please enter a valid number!")
 
-def mainMenu():
+def main_menu():
     menu = True
 
     while menu is True:
         print("") 
         print("="*100)
         print("\n\n")
-        print("Cadmus's Corner | Campaign Mode | Character Creation | Chat with Cadmus | Party Status")
+        print("🏪 Cadmus's Corner | 📒 Campaign Mode | 🎭 Character Creation | 📚 Character List | 🗣 Chat with Cadmus")
         print("\n\n")
         print("="*100)
         print("\n")
         mode = input("Select a Mode to Play: ")
         if any (word in mode.lower() for word in ["cadmus corner", "cadmus's corner", "corner", "cad corner", "cadcorner", "cadmuscorner"]):
-            os.system("cls")
+            screen_clear()
             cadCorner()
-        elif any (word in mode.lower() for word in ["character", "character creation", "creation", "create"]):
-            os.system("cls")
+        elif any (word in mode.lower() for word in ["character create", "character creation", "creation", "create"]):
+            screen_clear()
             creation()
         elif any (word in mode.lower() for word in ["campaign", "campaign mode", "story"]):
-            os.system("cls")
-            campaignMode()
+            screen_clear()
+            campaign_mode()
         elif any (word in mode.lower() for word in ["chat", "cadmus", "chat with cadmus"]):
-            os.system("cls")
-            chatWcadmus()
-        elif any (word in mode.lower() for word in ["party", "party status", "created characters", "status"]):
-            os.system("cls")
-            partyStatus()
+            screen_clear()
+            cadmus_chat()
+        elif any (word in mode.lower() for word in ["all characters", "characters", "created characters", "character list", "character list", "all"]):
+            screen_clear()
+            party_status()
         elif any (word in mode.lower() for word in ["exit", "quit", "leave", "end"]):
             menu = False
             exit
         else:
-            os.system("cls")
-            cadmusASCII()
+            screen_clear()
+            cadmus.ascii_main()
             print("-"*100 + "\n")
-            print(cadmusGreetings())
+            print(cadmus.cad_greetings())
             
-
 def achievements():
     print("xxx")
 
@@ -997,16 +1200,18 @@ def hiddenInteraction():
 # ACTUAL PORTION TO MAKE ALL THIS RUN
 #==========================================================
 
-homeDir = os.path.expanduser("~")
-fileMarker = os.path.join(homeDir, ".cgenFirstRun")
+home_dir = os.path.expanduser("~")
+file_marker = os.path.join(home_dir, ".cgenFirstRun")
 
-if not os.path.exists(fileMarker):
-    with open(fileMarker, "w") as f:
-        cadSleep()
+if not os.path.exists(file_marker):
+    with open(file_marker, "w") as f:
+        cadmus.cad_sleep()
         f.write("initialized")
 else:
-    os.system("cls")
-    cadmusASCII()
-    print("-"*100)
-    typewriter("\n"+cadmusGreetings())
-    mainMenu()
+    screen_clear()
+    cadmus.ascii_main()
+    print("-"*100 + "\n")
+    typewriter(cadmus.cad_greetings())
+    main_menu()
+
+    
