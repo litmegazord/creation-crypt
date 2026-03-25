@@ -1,0 +1,100 @@
+import os
+import json
+from datetime import datetime
+
+#===================================================================================
+#CHARACTER SAVE/LOAD SYSTEM AND TEMP SAVE
+#===================================================================================
+def saveCharacter(charName, charClass, charRace,  charGender, charMorale, charEnergy):
+    save_dir = os.path.join(os.path.expanduser("~"), "PrimordialParables", "GeneratedCharacters")
+    os.makedirs(save_dir, exist_ok=True)
+
+    saveFile = os.path.join(save_dir, "characters.json")
+
+    if os.path.exists(saveFile):
+        with open(saveFile, "r", encoding="utf-8") as f:
+            characters = json.load(f)
+    else:
+        characters = []
+
+    newCharacter = {
+        "Name": charName,
+        "Class": charClass,
+        "Race": charRace,
+        "Gender": charGender,
+        "Morale": charMorale,
+        "Energy": charEnergy,
+        "Created at": datetime.now().isoformat()
+    }
+
+    characters.append(newCharacter)
+
+    with open(saveFile, "w", encoding="utf-8") as f:
+        json.dump(characters, f, indent=2, ensure_ascii=False)
+
+    print(f"\n✅ Character saved!\n\n(Total Characters: {len(characters)})")
+    print(f"File Location: {saveFile}\n")
+
+def loadCharacters():
+    save_dir = os.path.join(os.path.expanduser("~"), "PrimordialParables", "GeneratedCharacters")
+    saveFile = os.path.join(save_dir, "characters.json")
+    
+    if not os.path.exists(saveFile):
+        print("\n📭 No characters found! You haven't created any yet.\n")
+        return None
+    
+    try:
+        with open(saveFile, "r", encoding="utf-8") as f:
+            characters = json.load(f)
+        
+        if not characters:
+            print("\n📭 No characters found!\n")
+            return None
+        
+        print(f"\n{'='*100}")
+        print(f"📚 Your Saved Characters ({len(characters)} total)")
+        print(f"{'='*100}\n")
+        
+        for i, char in enumerate(characters, 1):
+            print(f"{i}. {char['Name']}")
+            print(f"   Class: {char['Class']}")
+            print(f"   Race: {char['Race']}")
+            print(f"   Gender: {char['Gender']}")
+            print(f"   Morale: {char['Morale']}")
+            print(f"   Energy: {char['Energy']}")
+            print(f"   Created: {char['Created at']}")
+            print(f"{'-'*100}\n")
+        
+        return characters
+        
+    except Exception as e:
+        print(f"\n❌ Error loading characters: {e}\n")
+        return None
+
+
+def temp_save(charPart):
+    creating_file = os.path.join(os.path.expanduser("~"), "PrimordialParables", "GeneratedCharacters", "creation_sheet.txt")
+    os.makedirs(os.path.dirname(creating_file), exist_ok=True)
+
+    if os.path.exists(creating_file):
+        try:
+            with open(creating_file, "a", encoding="utf-8") as f:
+                f.write(f"{charPart}\n")
+        except Exception as e:
+            print(f"\n❌ Error creating temp file: {e}\n")
+            return None
+    else:
+        try:
+            with open(creating_file, "w", encoding="utf-8") as f:
+                f.write(f"{charPart}\n")
+        except Exception as e:
+            print(f"\n❌ Error creating temp file: {e}\n")
+            return None
+    
+def temp_save_clear():
+    creating_file = os.path.join(os.path.expanduser("~"), "PrimordialParables", "GeneratedCharacters", "creation_sheet.txt")
+    os.makedirs(os.path.dirname(creating_file), exist_ok=True)
+
+    if os.path.exists(creating_file):
+        with open(creating_file, "w", encoding="utf-8") as f:
+            pass

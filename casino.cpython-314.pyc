@@ -1,0 +1,302 @@
+#===================================================================================
+#CADMUS LOGIC (ANIMATIONS, DIALOGUE, REPUTATION, ETC.)
+#===================================================================================
+import os
+import json
+import random
+from datetime import datetime
+import threading
+
+from data.utils import typewriter, border, break_line, pause_animation, confirm, screen_clear
+from data.user import get_username, real_name
+
+class Cadmus:
+    def __init__(self):
+        self.reputation = self.load_rep
+        self.mood = "Neutral"
+
+    def load_rep(self):
+        save_dir = os.path.join(os.path.expanduser("~"), "PrimordialParables")
+        rep_file = os.path.join(save_dir, "cadmusReputation.json")
+        
+        if os.path.exists(rep_file):
+            try:
+                with open(rep_file, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                    return data.get("reputation", 0)
+            except:
+                return 0
+        return 0
+    
+    def save_rep(self):
+        
+        save_dir = os.path.join(os.path.expanduser("~"), "PrimordialParables")
+        os.makedirs(save_dir, exist_ok=True)
+        
+        rep_file = os.path.join(save_dir, "cadmusReputation.json")
+        
+        data = {
+            "reputation": self.reputation,
+            "last_updated": datetime.now().isoformat()
+        }
+        
+        with open(rep_file, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2)
+    
+    def calc_mood(self, reputation):
+        if reputation <= -500:
+                return 'Hateful'
+        elif reputation <= -100:
+                return 'Angry'
+        elif reputation <= -50:
+                return 'Spiteful'
+        elif reputation <= -25:
+                return 'Grumpy'
+        elif reputation <= -10:
+                return 'Annoyed'
+        elif reputation >= 500:
+                return 'Entranced'
+        elif reputation >= 100:
+                return 'Euphoric'
+        elif reputation >= 50:
+                return 'Happy'
+        elif reputation >= 25:
+                return 'Jovial'
+        elif reputation >= 10:
+                return 'Pleased'
+        else:
+            return "Neutral"
+        
+    def update_rep(self, points, reason=None):
+        self.reputation += points
+        self.mood = self.calc_mood(self.reputation)
+        self.save_rep()
+
+        if reason:
+            print(f"\n[Cadmus seems {self.mood}] {reason}")
+
+    def cad_greetings(self):
+        all_greetings = {
+            "Neutral": [
+                "Hello welcome in, how can I help you?",
+                f"Nice to see you stopped by {get_username()}.",
+                "Thanks for stepping in, what's the goal today?",
+                "What can I do for you?",
+                "What's on the agenda for today?",
+                "Welcome back, what are we doing today?"
+            ],
+        
+            "Annoyed":[
+                "What do you need?",
+                "There something you need?",
+                "Oh great, you're here. My day was going too well anyway.",
+            ],
+        
+            "Grumpy":[
+                "Ugh, you're here again."
+
+            ],
+
+            "Spiteful":[
+                "Funny seeing you here on trash day. I thought sanitation would've picked you up."
+
+            ],
+        
+            "Angry":[
+                "You're lucky I let you in here.",
+
+            ],
+        
+            "Hateful":[
+                "[Cadmus hisses]",
+
+            ],
+
+            "Pleased":[
+                f"Ah hello {get_username()}, good to see you!",
+
+            ],
+
+            "Jovial":[
+                "Finally someone worthwhile walks in.",
+
+            ],
+
+            "Happy":[
+                "It's always a pleasure to see a friendly face.",
+
+            ],
+
+            "Delighted":[
+                "Thank goodness it's you! I thought the IRS was here again..."
+
+            ],
+
+            "Euphoric": [
+                f"{get_username()}My favorite person it's wonderful to see you!",
+            ],
+          
+            "Starstruck":[
+                "[Cadmus purrs and runs over to you]"
+            ]
+        }
+
+        mood_greeting = all_greetings.get(self.mood, all_greetings["Neutral"])
+        return random.choice(mood_greeting)
+    
+    def ascii_main(self):
+        print(
+            """
+            _                        
+           \`*-.                    
+            )  _`-.                 
+           .  : `. .                
+           : _   '  \               
+  *meow*   ; *` _.   `*-._          
+           `-.-'          `-.       
+             ;       `       `.     
+             :.       .        \    
+             . \  .   :   .-'   .   
+             '  `+.;  ;  '      :   
+             :  '  |    ;       ;-. 
+             ; '   : :`-:     _.`* ;
+          .*' /  .*' ; .*`- +'  `*' 
+          `*-*   `*-*  `*-*'
+                    """)
+
+    def cadcornerBM_cutscene(self):
+        screen_clear()
+        print("Welcome in!")
+        print("""
+                                    ,
+              ,-.       _,---._ __  / \\
+             /  )    .-'       `./ /   \\
+            (  (   ,'            `/    /|
+             \  `-"             \\'\   / |
+              `.              ,  \ \ /  |
+               /`.          ,'-`----Y   |
+              (            ;        |   '
+              |  ,-.    ,-'         |  /
+              |  | (   |            | /
+              )  |  \  `.___________|/
+              `--'   `--'
+
+          """)
+        pause_animation()
+        typewriter("Gimme just a second...")
+        pause_animation()
+        typewriter("Sorry, hold on... Where is it...")
+        pause_animation()
+        print()
+        typewriter("Ah HA!!!")
+        pause_animation()
+        screen_clear()
+
+    def ascii_blackmarket(self):
+        print("""
+                                                               |
+                                                               |
+                                                            .-----.
+                                                          ,' __/|_ `.
+                                                         ,    {~)    :
+                                        /:\              :   //~_)  _:__
+                            __,---.__ /::::\             : ~~~/' \~~====
+                           `-.__     \:::::/              :   ~;;~  .'
+                             ;;:\--.__`--.--._             `._____.'
+                           ,;;'` `    `--.__  `-._
+                           `,  ,\       /,  `--.__;
+                           <   (o) ___ (o)   >
+                          <        \:/        >
+                           <     ._,"._,     >
+                   _.---._  `-.    ~~~    .-'
+                 .' _.--. `.   `~:~~~~~~:'
+                 `-'     `. `.  :        :
+                          :__: :________  :___
+                      ;'xx:XXxxxxxxxxxx:xxxXXX:xx:
+                    :::xx:XXXX:xxxxxxxxx:XXXXXX:xxx:.
+                   ::xxx:XXX/X;xxxxxxxxxx:XXXXXX:xxx:.
+           |||    ::xxx:XXX// xxxxxxxxxx// XXXXXX:xxx:.         []
+         ||||||| ||xxxx:XX//   xxxxxxxx//   XXXXXX:xx||     .:||:|:||.
+    ___    |||   ||xxx:XX//  0  xxxxxx// 0   XXXXX:xx||    .:||^:|:^||.
+  ,'   `.. |||   `::xx:XXXXX:xxxx/ \\xxxxx:XXXXXXXX:xx:'    ::|:::V:::|:
+  |     || |||    `::xx:XXXXX:xxx___Xxxx:XXXXXXXX:xx:'     `::|UUUUU:|'
+  |R.I.P|| |||     `::xx:XXXXXxxxxxxxxxxxXXXXXXX:x::'       `::|::::|'
+  |     ||'''''      `:xx:XX \/  \/  \/ \/XXXXX:xx:'       ''''''''''''
+ '''''''''             `.x:XXXXxxxxxxxxxxXXXXxx;''
+''''''''''''''''''''''   ~~~~~~~~~~~~~~~~~~~~~~   ''''''''''''''''''''''''
+        """)
+
+    def ascii_cadcorner(self):
+        print("""
+                   .-o=o-.
+               ,  /=o=o=o=\ .--.
+              _|\|=o=O=o=O=|    \\
+          __.'  a`\=o=o=o=(`\   /
+          '.   a 4/`|.-""'`\ \ ;'`)   .---.
+            \   .'  /   .--'  |_.'   / .-._)
+             `)  _.'   /     /`-.__.' /
+              `'-.____;     /'-.___.-'
+                       `'''`
+              """)
+
+    def cad_sleep(self):
+        screen_clear()
+        print("""
+          |\      _,,,---,,_
+    ZZZzz /,`.-'`'    -.  ;-;;,_
+         |,4-  ) )-,_. ,\ (  `'-'
+        '---''(_/--'  `-'\_)
+            """)
+        
+        pause_animation()
+        break_line()
+        print("...")
+        pause_animation()
+        print("\nIs that a...")
+        pause_animation()
+        print("Cat?")
+        break_line()
+        pause_animation()
+
+        print("\nPress Press ENTER to wake the cat...\n\n")
+
+        stopAnim = threading.Event()
+
+        def zAnim():
+            z = "Z"
+            while not stopAnim.is_set():
+                print(f"\r{z}", end='', flush = True)
+                z += "z"
+                pause_animation()
+        
+        threadAnim = threading.Thread(target = zAnim)
+        threadAnim.start()
+
+        input()
+
+        stopAnim.set()
+        threadAnim.join()
+
+        pause_animation()
+        print("\nPlease...five more minutes...")
+        pause_animation()
+        print("...\n")
+        pause_animation()
+        pause_animation()
+
+        screen_clear()
+
+        self.ascii_main()
+        typewriter("\nAh hello new one, please forgive my little slumber..." + "\nI am Cadmus, welcome to my humble realm!\n")
+        pause_animation()
+        typewriter("Here, I create to my hearts content in everlasting peace. From enthralling stories to the most abstract characters you can imagine, everything creation has inherent value here.\n")
+        pause_animation()
+
+        get_username()
+        break_line()
+        pause_animation()
+
+        typewriter(f"\nAh, {get_username()}, it's lovely to meet you!\n")
+        pause_animation()
+
+cadmus = Cadmus()

@@ -1,0 +1,56 @@
+import os
+import json
+from datetime import datetime
+from data.utils import typewriter, border, break_line, pause_animation, confirm, screen_clear
+
+#===================================================================================
+# TUTORIAL SYSTEM
+#===================================================================================
+def check_tutorial_complete(mode_name):
+    save_dir = os.path.join(os.path.expanduser("~"), "PrimordialParables", "Tutorials")
+    os.makedirs(save_dir, exist_ok=True)
+    
+    marker_file = os.path.join(save_dir, f"{mode_name}_complete.json")
+
+    return not os.path.exists(marker_file)
+
+def mark_tutorial_complete(mode_name):
+    save_dir = os.path.join(os.path.expanduser("~"), "PrimordialParables", "Tutorials")
+    os.makedirs(save_dir, exist_ok=True)
+    
+    marker_file = os.path.join(save_dir, f"{mode_name}_complete.json")
+    completion_date = f"Tutorial completed: {datetime.now().isoformat()}"
+
+    with open(marker_file, "w", encoding="utf-8") as f:
+        json.dump(completion_date, f, indent=2)
+
+def show_tutorial(mode_name, tutorial_text):
+    screen_clear()
+    typewriter(f"📚 {mode_name.title()} - T U T O R I A L\n")
+    border()
+    typewriter(tutorial_text)
+    print()
+    border()
+    pause_animation()
+    print("Clearing in...")
+    print("3")
+    pause_animation()
+    print("2")
+    pause_animation()
+    print("1")
+    pause_animation()
+    screen_clear()
+    mark_tutorial_complete(mode_name)
+
+def offer_tutorial(mode_name, tutorial_text):
+    print("\n💡 Press 'T' to view the Tutorial\n")
+    print("Press ENTER to continue... \n")
+
+    choice = input("-> ").lower()
+
+    if choice == "t":
+        show_tutorial(mode_name, tutorial_text)
+        return True
+    else:
+        screen_clear()
+        return False

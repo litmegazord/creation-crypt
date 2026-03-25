@@ -1,0 +1,25 @@
+from data.utils import typewriter, break_line
+
+import getpass
+import os
+
+#===================================================================================
+#USER DATA
+#===================================================================================
+real_name = getpass.getuser().title()
+
+def get_username():
+    username_file = os.path.join(os.path.expanduser("~"), "PrimordialParables", "username.txt")
+    os.makedirs(os.path.dirname(username_file), exist_ok=True)
+
+    if os.path.exists(username_file):
+        with open(username_file, "r", encoding="utf-8") as f:
+            return f.read()
+    else:
+        typewriter("Do you have a name you would like me to call you by?")
+        break_line()
+        username = input("Enter your name: ")
+        print()
+        with open(username_file, "w") as f:
+            f.write(username)
+        return username

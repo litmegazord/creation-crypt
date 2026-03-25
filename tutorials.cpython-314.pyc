@@ -1,0 +1,14 @@
+
+
+
+#==========================================================
+# ACHIEVEMENTS HIDDEN INTERACTIONS AND OTHER PROGRAM EVENTS
+#==========================================================
+def achievements():
+    print("xxx")
+
+def hiddenInteraction():
+    print("xxx")
+
+def menu_piece_unlocked():
+    print("xxx")

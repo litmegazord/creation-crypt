@@ -1,0 +1,159 @@
+from systems.cadmus import Cadmus
+cadmus = Cadmus()
+
+from display.asciis import campaign_load, party_load, casino_load_screen, black_market_load
+
+from data.utils import typewriter, border, screen_clear, break_line, pause_animation, typewriter_input
+from data.chattery import Chatty, yes_check, no_check, quit_check, ponder_phrases, hellos
+
+from systems.saves import loadCharacters
+from systems.creation import CharacterCreation, creation
+
+from systems.casino import casino
+#===================================================================================
+#MAIN MENU, WELCOME SCREEN, AND SUBSEQUENT MODES
+#===================================================================================
+def black_market_shop():
+    available_items = {
+
+    }
+
+def black_market_menu():
+    screen_clear()
+    cadmus.ascii_blackmarket()
+    border()
+    print("\n")
+    print("Shop : ")
+    print("\n")
+    border()
+
+def cad_casino_menu():
+    screen_clear()
+    border()
+    print()
+
+    print("♣️ Blackjack | 🎲 Dice | ♦️ Poker | 🛞 Roulette | 🎰 Slots | ♠️ Spades")
+
+    print()
+    border()
+
+    selection = typewriter_input("Pick a game: ")
+
+    if any (word in selection for word in ["poker"]):
+        casino.poker()
+
+
+def campaign_mode():
+    typewriter("Which character do you want to take through the campaign? ")
+
+
+def corner_menu():
+    screen_clear()
+    cadmus.ascii_cadcorner()
+    cadmus.cad_greetings()
+    break_line()
+    border()
+    print()
+
+    print("💰 Black Market | 🎲 Cadmus's Casino | 🥊 Fight Club | 📜 Quest Board ")
+
+    print()
+    border()
+
+    selection = typewriter_input("Pick a Mode, Any Mode: ").lower().strip(r"\/<>,.?:;'[{]}`!~@#$%^&*)(-_=+)|")
+
+    if any (word in selection for word in ["black", "market", "💰", "bm"]):
+        screen_clear()
+        black_market_menu()
+    if any (word in selection for word in ["casino", "cadmus casino", "cad casino", "🎲", "cc"]):
+        casino_load_screen()
+        cad_casino_menu()
+
+def cadCorner():
+    cadmus.ascii_cadcorner()
+    typewriter("\n" + cadmus.cad_greetings() + "\n")
+    corner_menu()
+
+def party_status():
+    screen_clear()
+    border()
+    typewriter("📚 Created Characters: ")
+    border()
+
+    characters = loadCharacters()
+    
+    if characters:
+        choice = typewriter_input("Would you like to (V)iew details, (D)elete a character, or (B)ack to menu? ")
+        if any(word in choice.lower() for word in ["v", "view", "details"]):
+            charNum = input("Enter character number: ")
+            try:
+                idx = int(charNum) - 1
+                if 0 <= idx < len(characters):
+                    char = characters[idx]
+                    print(f"\n{'='*100}")
+                    print(f"📋 {char['Name']} - Full Details")
+                    print(f"{'='*100}")
+                    for key, value in char.items():
+                        print(f"{key}: {value}")
+                    print(f"{'='*100}\n")
+                else:
+                    print("Invalid character number!")
+            except ValueError:
+                print("Please enter a valid number!")
+
+def main_menu():
+    mm = {
+        "Cadmus's Corner":"🏪", "Campaign Mode":"📒", "Character Creation":"🎭", "Chat with Cadmus":"🗣️", "Chat with NPCs":"👥"
+        }
+    
+    starting_list = [
+        mm["Cadmus's Corner"] + " Cadmus's Corner",
+        mm["Character Creation"] + " Character Creation",
+        mm["Chat with Cadmus"] + "  Chat with Cadmus"
+        ]
+
+    menu = True
+
+    while menu is True:
+        border()
+        print()
+        print()
+
+        print(" | ".join(starting_list))
+
+        print()
+        print()
+        border()
+        print()
+
+        mode = typewriter_input("Select a Mode to Play: ").lower().strip(r"\/<>,.?:;'[{]}`!~@#$%^&*)(-_=+)|")
+
+        if any (word in mode for word in ["cadmus corner", "cadmus's corner", "corner", "cad corner", "cadcorner", "cadmuscorner"]):
+            screen_clear()
+            cadCorner()
+
+        elif any (word in mode for word in ["character create", "character creation", "creation", "create"]):
+            screen_clear()
+            creation()
+
+        elif any (word in mode for word in ["campaign", "campaign mode", "story"]):
+            screen_clear()
+            campaign_mode()
+
+        elif any (word in mode for word in ["chat", "cadmus", "chat with cadmus"]):
+            screen_clear()
+            Chatty.cadmus_chat()
+
+        elif any (word in mode for word in ["all characters", "characters", "created characters", "character list", "character list", "all"]):
+            screen_clear()
+            party_status()
+
+        elif any (word in mode for word in quit_check):
+            menu = False
+            exit
+        else:
+            screen_clear()
+            cadmus.ascii_main()
+            break_line()
+            print()
+            print(cadmus.cad_greetings())

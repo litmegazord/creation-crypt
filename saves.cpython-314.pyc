@@ -1,0 +1,441 @@
+from data.utils import typewriter, border, break_line, pause_animation, confirm, screen_clear, genNames
+from data.chattery import yes_check, no_check, quit_check, ponder_phrases, hellos, cad_dolike, cad_nolike
+from data.classes import fullDict, all_classes
+from data.energies import energy_types
+from data.misc import all_genders, all_morales
+from data.races import all_races
+from data.user import get_username, real_name
+
+from systems.tutorials import check_tutorial_complete, show_tutorial, offer_tutorial
+from systems.saves import temp_save, temp_save_clear, saveCharacter
+
+from systems.cadmus import Cadmus
+cadmus = Cadmus()
+
+import os
+import random
+import time
+
+#===================================================================================
+# CHARACTER CREATION LOGIC
+#===================================================================================
+class CharacterCreation:
+    def stage1(self, auto=True):
+        temp_save_clear()
+        screen_clear()  
+        while True:
+            screen_clear()
+            print("First up, let's assign an energy type to your character for them to harness.\n")
+
+            if auto:
+                typewriter(random.choice(ponder_phrases))
+                break_line()
+                charEnergy = random.choice(list(energy_types.keys()))
+            else:
+                charEnergy = random.choice(list(energy_types.keys()))
+
+            print("\n🪫  Energy Type: ", charEnergy)
+
+            response = confirm()
+            if response == "":
+                charPart = charEnergy
+                temp_save(f"Energy: {charPart}")
+                break
+            elif response in quit_check:
+                quit
+            else:
+                screen_clear()
+                continue
+
+    def stage2(self, auto=True):
+        screen_clear()
+        while True:
+            if auto:
+                typewriter(random.choice(ponder_phrases))
+                print()
+                break_line()
+                charGender = random.choice(list(all_genders.keys()))
+            else:
+                typewriter("What's your character's gender?")
+                charGender = input("Enter gender: ").title()
+                if charGender not in all_genders:
+                    charGender = "Non-gendered"
+
+            print(f"\n💨 Gender: {charGender}\n")
+            
+            response = confirm()
+            if response == "":
+                charPart = charGender
+                temp_save(f"Gender: {charPart}")
+                break
+            elif response in quit_check:
+                quit
+            else:
+                screen_clear()
+                continue
+
+    def stage3(self, auto=True):
+        screen_clear()
+        while True:
+            if auto:
+                typewriter(random.choice(ponder_phrases))
+                print()
+                break_line()
+                race_key = random.choice(list(all_races.keys()))
+                subcat_key = random.choice(list(all_races[race_key].keys()))
+
+                charRace = random.choice(list(all_races[race_key][subcat_key]))
+            else:
+                typewriter("What species is your character?")
+                charRace = input("Enter species: ").title()
+                if charRace not in all_races:
+                    typewriter("That's a new one...")
+                    all_races["Custom"].append(charRace)
+                    time.sleep(1.0)
+                    typewriter("I like the way you think!" + pause_animation() + "I'll add this species to the list so we can use it again in the future.")
+                    pause_animation()
+
+            print(f"\n😶 Species: {charRace}\n")
+            
+            response = confirm()
+            if response == "":
+                charPart = charRace
+                temp_save(f"Species: {charPart}")
+                break
+            elif response in quit_check:
+                quit
+            else:
+                screen_clear()
+                continue
+
+    def stage4(self, auto=True):
+        screen_clear()
+        while True:
+            screen_clear()
+            typewriter("This is your character's morale faction, how your character makes decisions. Keep in mind this affects dialogue options and the ending of their stories!\n")
+            break_line()
+
+            if auto:
+                typewriter(random.choice(ponder_phrases))
+                charMorale = random.choice(all_morales)
+            else:
+                typewriter("What's your character's morale faction?")
+                charMorale = input("Enter morale: ").title()
+
+            print(f"\n🎓 Morale: {charMorale}\n")
+            
+            response = confirm()
+            if response == "":
+                charPart = charMorale
+                temp_save(f"Morale: {charPart}")
+                break
+            elif response in quit_check:
+                creating = False
+                quit
+            else:
+                screen_clear()
+                continue
+
+    def stage5(self, auto=True):
+        screen_clear()
+        while True:
+            if auto:
+                typewriter(random.choice(ponder_phrases))
+                break_line()
+                charName = genNames()
+            else:
+                typewriter("What would you like to name your character?")
+                charName = input("Enter name: ").title()
+
+            print(f"\n📝 Name: {charName}\n")
+            
+            response = confirm()
+            if response == "":
+                charPart = charName
+                temp_save(f"Name: {charPart}")
+                break
+            elif response in quit_check:
+                quit
+            else:
+                screen_clear()
+                continue
+
+    def stage6(self, auto=True):
+        screen_clear()
+
+        creating_file = os.path.join(os.path.expanduser("~"), "PrimordialParables", "GeneratedCharacters", "creation_sheet.txt")
+        os.makedirs(os.path.dirname(creating_file), exist_ok=True)
+
+        charData = {}
+
+        with open(creating_file, "r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                key, value = line.strip().split(": ", 1)
+                charData[key] = value
+            
+        charName = charData["Name"]
+        charEnergy = charData["Energy"]
+        charRace = charData["Species"]
+        charMorale = charData["Morale"]
+        charGender = charData["Gender"]
+        if charGender not in all_genders:
+            pronouns = all_genders["Non-gendered"]
+        pronouns = all_genders[charGender]
+            
+        
+
+        loreTemps = [
+        f"One moment in the {charEnergy} was all it took to completely shift their mind into it.",
+        f"Some creatures can't be described. They just are. Molded by the {charEnergy}.",
+        f"Time long passed, they don't even remember their origin. Only the aftermath of the {charEnergy}.",
+        f"How could {pronouns['Present']} be forgotten. The {charEnergy} sealed {pronouns['Refer']} fate long ago.",
+        f"Through sheer will and chaos, {charEnergy} birthed the only being worthy of weilding it... {charName}",
+        f"Cosmic entites swirl in a never-ending dance of {charEnergy}, causing meteors to fall, making way for {charName}, our One True Hero.",
+    ]
+        while True:
+            if auto:
+                typewriter("Based on the energy type... " + random.choice(ponder_phrases))
+                charTrait = random.choice(energy_types[charEnergy])
+                tempClass = random.choice(all_classes)
+                charClass = f"{charTrait} {tempClass}"
+                charLore = random.choice(loreTemps)
+            else:
+                typewriter("What class is your character?")
+                charClass = input("Enter class: ").title()
+                charTrait = input("Enter trait (optional): ").title()
+                charLore = input("Give me a brief summary on your character (optional): ")
+
+                charClass = f"{charTrait} {charClass}"
+                
+            print(f"\n🏛️  Character Class: {charClass}")
+
+            if charClass in fullDict:
+                print(f"🗒️  Description: {fullDict[charClass]}\n")
+            else:
+                print(f"🗒️  Description: {charLore}\n")
+            
+            response = confirm()
+            if response == "":
+                charPart = charClass
+                temp_save(f"Class: {charPart}")
+                charPart = charLore
+                temp_save(f"Lore: {charPart}")
+                break
+            elif response in quit_check:
+                quit
+            else:
+                screen_clear()
+                continue
+
+def creation():
+    screen_clear()
+    creating_file = os.path.join(os.path.expanduser("~"), "PrimordialParables", "GeneratedCharacters", "creation_sheet.txt")
+    os.makedirs(os.path.dirname(creating_file), exist_ok=True)
+
+    charData = {}
+    
+    tutorial_text = """
+Welcome to Character Creation! 🎨
+
+In this mode you'll be creating unique characters for your adventures.
+
+Here I'll guide you through:
+
+ - Selecting an energy Type (e.g. Flame, Ice, Dark, Light, etc)
+ - Selecting a character class (Warrior, Rogue, Sorcerer, etc.)
+ - Picking a species for your character (Human, Feline, Panda, etc.)
+ - Defining a gender and temperament for your character (Good, Smart, Evil, Neutral, etc.)
+
+through a series of prompts which you can either answer manually or have me randomly generate for you.
+Don't worry about typos or bad options because you can regenerate options till everything's just right! 
+
+After creation, you'll be promted to save your character, to which they'll then be added to your Party and can be viewed through the Party Status mode.
+"""
+    if check_tutorial_complete("CharacterCreation"):
+        show_tutorial("CharacterCreation", tutorial_text)
+    else:
+        offer_tutorial("CharacterCreation", tutorial_text)
+    
+    typewriter("\nLet's get started with creation!\n")
+    
+    creating = True
+
+    break_line()
+
+    while creating is True:
+        qry = input("\nDo you know what kind of character you'd like to make? (Yes/No) -> ").lower()
+
+        if any (word in qry for word in cad_dolike):
+            Cadmus.update_rep(+5, "Cadmus appreciates your manners! 😊")
+        if any (word in qry for word in cad_nolike):
+            Cadmus.update_rep(-5, "Cadmus doesn't tolerate that tone... 😠")
+        
+        if any (word in qry for word in yes_check):
+            CharacterCreation().stage1(auto=False)
+        elif any (word in qry for word in no_check):
+            CharacterCreation().stage1(auto=True)
+        elif qry in quit_check:
+                creating = False
+                exit
+        else:
+            qry = False
+            typewriter("I must've misexplained something, let's try this again.")
+            
+            while qry == False:
+                qry = input(typewriter('Do you have an established idea for who your character may be? (Please Answer: Yes or No) -> ')).lower()
+                if any (word in qry for word in yes_check):
+                    qry = True
+                    CharacterCreation().stage1(auto=False)
+                elif any (word in qry for word in no_check):
+                    CharacterCreation().stage1(auto=True)
+                else:
+                    qry = False
+        
+        screen_clear()
+        typewriter("Now let's assign a gender (or lack thereof) to your character.\n")
+        break_line()
+        qry2 = input("\nWould you like to choose their gender yourself? (Yes/No) -> ").lower()
+        if any (word in qry2 for word in yes_check):
+            CharacterCreation().stage2(auto=False)
+        elif qry2 in quit_check:
+                creating = False
+                exit
+        else:
+            CharacterCreation().stage2(auto=True)
+
+        screen_clear()
+        typewriter("Next up is your character's species. This is my favorite part!\n")
+        break_line()
+        qry3 = input("\nWould you like to choose their species yourself? (Yes/No) -> ").lower()
+        if any (word in qry3 for word in yes_check):
+            CharacterCreation().stage3(auto=False)
+        elif qry3 in quit_check:
+                creating = False
+                exit
+        else:
+            CharacterCreation().stage3(auto=True)
+
+        screen_clear()
+        typewriter("Now let's get into the character's mindset with their morale faction. Are they evil, chaotic, or lawful?\n")
+        break_line()
+        qry4 = input("\nWould you like to choose their morale faction yourself? (Yes/No) -> ").lower()
+        if any (word in qry4 for word in yes_check):
+            CharacterCreation().stage4(auto=False)
+        elif qry4 in quit_check:
+                creating = False
+                exit
+        else:
+            CharacterCreation().stage4(auto=True)
+
+        screen_clear()
+        typewriter("Almost done, let's get a name for your character.\n")
+        break_line()
+        qry5 = input("\nWould you like to name your character yourself? (Yes/No) -> ").lower()
+        if any (word in qry5 for word in yes_check):
+            CharacterCreation().stage5(auto=False)
+        elif qry5 in quit_check:
+                creating = False
+                exit
+        else:
+            CharacterCreation().stage5(auto=True)
+
+        screen_clear()
+        typewriter(f"Final step alert!! Let's get their fighting style and a little bit of lore to add to the character's story for later.\n")
+        break_line()
+        qry6 = input("\nWould you like to choose their class and lore yourself? (Yes/No) -> ").lower()
+        if any (word in qry6 for word in yes_check):
+            CharacterCreation().stage6(auto=False)
+        elif qry6 in quit_check:
+                creating = False
+                exit
+        else:
+            CharacterCreation().stage6(auto=True)
+
+        screen_clear()
+        typewriter("Alright, we're done!\nHere's the character you created: ")
+        break_line()
+        print("\nGenerating...")
+        pause_animation()
+        print("\n...")
+        pause_animation()
+        print("\n...")
+        pause_animation()
+        screen_clear()
+
+        try:
+            with open(creating_file, "r", encoding="utf-8") as f:
+                for line in f:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    key, value = line.strip().split(": ", 1)
+                    charData[key] = value
+                
+            charName = charData["Name"]
+            charEnergy = charData["Energy"]
+            charClass = charData["Class"]
+            charRace = charData["Species"]
+            charMorale = charData["Morale"]
+            charGender = charData["Gender"]
+            pronouns = all_genders[charGender]
+            charLore = charData["Lore"]
+                
+            if charGender not in all_genders:
+                pronouns = all_genders["Non-gendered"]
+            typewriter(f"""
+{charName}
+---------------------------------------
+{charEnergy} - Energy
+{charClass} - Class
+{charRace} - Species
+{charGender} - Gender
+{charMorale} - Morality
+---------------------------------------
+{charLore}              
+                   """)
+        except Exception as e:
+            typewriter(f"Error loading character data: {e}")
+            charEnergy = "Unknown"
+            charGender = "Unknown"
+            charRace = "Unknown"
+            charMorale = "Unknown"
+            charName = "Unknown"
+            charClass = "Unknown"
+            charLore = "No lore available."
+            #put achievement unlock here for "Unknown Results" and add the unknown character to the saved characters lis
+            typewriter(f"""
+{charName}
+---------------------------------------
+{charEnergy} - Energy
+{charClass} - Class
+{charRace} - Species
+{charGender} - Gender
+{charMorale} - Morality
+---------------------------------------
+{charLore}              
+                   """)
+            
+        save = input("\nWould you like to save your character? ").lower()
+
+        if any (word in save for word in yes_check):
+            saveCharacter(charName, charClass, charRace,  charGender, charMorale, charEnergy)
+        elif any (word in save for word in no_check):
+            typewriter("Weren't feeling this one? No worries, we'll keep them here in the corner for now...")
+            temp_save_clear()
+        else:
+            typewriter("...Ohhhkay guess we'll move on...")
+            pause_animation()
+            pass
+
+        again = input("Would you like to create another character? ").lower().strip("""\/<>,.?:;'[{]}`"!~@#$%^&*)(-_=+)|""")
+        if any (word in again for word in yes_check):
+            creation()
+        else:
+            creating = False
+            print("Thanks for stopping by! 👋")
+            pause_animation()
+            screen_clear()
+            exit

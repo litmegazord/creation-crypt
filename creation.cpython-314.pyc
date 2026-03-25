@@ -1,0 +1,71 @@
+import os
+import json
+import random
+
+from data.utils import pause_animation, border, break_line
+
+suits = ["❤️ Hearts", "♦️ Diamonds", "♣️ Clubs", "♠️ Spades"]
+
+ranks = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"]
+
+poker_hands = ["Pair", "Two Pair", "Three of a Kind", "Four of a Kind", "Straight", "Flush", "Straight Flush", "Royal Flush", "Full House", "High Card"]
+
+dealing_cards = random.choice(ranks) + random.choice(suits)
+
+game_deck = [f"{rank} of {suit}" for suit in suits for rank in ranks]
+
+
+player_deck = []
+player_deck_value = 0
+
+#===================================================================================
+# CASINO LOGIC AND GAMES
+#===================================================================================
+class casino:
+    def __init__(self):
+        self.games = {
+            "Blackjack": self.blackjack,
+            "Poker": self.poker,
+            "Slots": self.slots,
+        }
+
+    def load_chips(self):
+        save_dir = os.path.join(os.path.expanduser("~"), "PrimordialParables")
+        chips_file = os.path.join(save_dir, "player_casinochips.json")
+        
+        if os.path.exists(chips_file):
+            try:
+                with open(chips_file, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                    return data.get("chips", 1000)
+            except:
+                return 1000
+        else:
+            return 1000
+
+    def bj_card_values(rank: str) -> int:
+        if rank in ["J", "Q", "K"]:
+            return 10
+        if rank == "A":
+            if player_deck_value > 10:
+                return 1
+            return 11
+        return int(rank)
+
+    def blackjack(self):
+        print("Loading Blackjack...")
+
+        pause_animation()
+
+        
+
+        
+        # Implement Blackjack logic here
+
+    def poker(self):
+        print(game_deck)
+        # Implement Poker logic here
+
+    def slots(self):
+        print("Loading Slots...")
+        # Implement Slots logic here
